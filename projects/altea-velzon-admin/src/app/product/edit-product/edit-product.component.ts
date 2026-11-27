@@ -8,6 +8,7 @@ import { BackendServiceBase, ApiListResult, ApiResult, ApiBatchProcess, Translat
 import * as _ from "lodash";
 import { NgxSpinnerService } from "ngx-spinner"
 import { ManageProductService } from '../manage-product.service';
+import { ProductPriceComponent } from '../product-price/product-price.component';
 import { NgTemplateOutlet } from '@angular/common';
 import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import * as sc from 'stringcase'
@@ -45,6 +46,7 @@ export class EditProductComponent extends NgEditBaseComponent<Product> implement
   @ViewChild('deleteModal') public deleteModal: DeleteModalComponent;
 
   @ViewChild('priceModal') public priceModal: NgxModalComponent;
+  @ViewChild(ProductPriceComponent) productPriceEditor?: ProductPriceComponent
   //  @ViewChild('deleteModal') public deleteModal?: NgxModalComponent; // NgTemplateOutlet | null = null
 
   css_cls_row = 'mt-3'
@@ -263,6 +265,11 @@ export class EditProductComponent extends NgEditBaseComponent<Product> implement
     let allOk = true
 
     try {
+
+      this.productPriceEditor?.commitPendingCondition()
+
+      if (this.price?.id)
+        this.priceChanges?.updateId(this.price.id)
 
       const priceBatch = this.priceChanges?.getApiBatch()
 

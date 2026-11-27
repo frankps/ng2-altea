@@ -89,8 +89,8 @@ export class ProductPlanningComponent implements OnInit {
    // return
 
 
-    let from = new Date(2026, 7, 4)
-    let to = new Date(2026, 8, 29)
+    let from = new Date(2026, 11, 18)
+    let to = new Date(2026, 11, 19)
     let scheduleId = 'd507d664-3d8f-4ebe-bb3b-86dcd7df6fc8'
 
     // Wellness supervisor - from:start-30  duration:+35 min

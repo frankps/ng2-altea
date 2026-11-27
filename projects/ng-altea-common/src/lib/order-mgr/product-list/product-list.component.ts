@@ -77,3 +77,12 @@ export class ProductListComponent extends NgBaseComponent implements OnInit {
 
   // orderMgrSvc.newOrderLine(product)
 }
+
+
+/*
+
+5420072420523 Retinol serum
+
+
+*/
+

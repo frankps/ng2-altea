@@ -6,26 +6,29 @@
 
         <div class="col-6">
             <ng-select id="priceConditionType" name="priceConditionType" [items]="priceConditionTypes" bindLabel="trans"
-                bindValue="key" [clearable]="false" [multiple]="false" [(ngModel)]="condition.tp"></ng-select>
+                bindValue="key" [clearable]="false" [multiple]="false" [(ngModel)]="condition.tp"
+                (ngModelChange)="notifyChanged()"></ng-select>
 
         </div>
         <div class="col-3">
 
             <ng-select id="valueComparator" name="valueComparator" [items]="valueComparators" bindLabel="trans"
-                bindValue="key" [clearable]="false" [multiple]="false" [(ngModel)]="condition.comp"></ng-select>
+                bindValue="key" [clearable]="false" [multiple]="false" [(ngModel)]="condition.comp"
+                (ngModelChange)="notifyChanged()"></ng-select>
 
         </div>
         <div class="col-3">
 
             <input type="number" id="conditionValue" name="conditionValue" class="form-control" placeholder="Waarde"
-                [(ngModel)]="condition.val" />
+                [(ngModel)]="condition.val" (ngModelChange)="notifyChanged()" />
 
         </div>
     </div>
 
 
     <ng-select id="subscriptionUnitProducts" name="subscriptionUnitProducts" [items]="subscriptionUnitProducts"
-        bindLabel="name" bindValue="id" [clearable]="false" [multiple]="true" [(ngModel)]="condition.ids">
+        bindLabel="name" bindValue="id" [clearable]="false" [multiple]="true" [(ngModel)]="condition.ids"
+        (ngModelChange)="notifyChanged()">
     </ng-select>
 
 

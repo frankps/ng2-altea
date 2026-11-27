@@ -20,6 +20,7 @@ export class GiftService extends BackendHttpServiceBase<Gift> {
     const query = new DbQuery()
     query.take = 10
     query.and('code', QueryOperator.equals, code)
+    query.and('code', QueryOperator.equals, code)
 
     const gifts = await this.query$(query)
 

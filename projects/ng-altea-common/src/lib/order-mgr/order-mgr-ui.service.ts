@@ -1521,6 +1521,7 @@ export class OrderMgrUiService {   // implements OnInit
 
     const code = barcodeFromSearch(term)
     if (code) {
+      console.warn('barcodeFromSearch', code)
       this.scanBarcode(code)
       return
     }

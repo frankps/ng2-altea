@@ -93,6 +93,21 @@ export function nextScanDigit(
   return { take: true, restore: buffer.length === 1, buffer: buffer + digit }
 }
 
+export type SearchBurst = { count: number; fast: boolean; lastAt: number }
+
+/**
+ * Characters landing in the search box. A scanner keeps every gap inside
+ * `gapLimit`, so the run stays fast. A pause is a person typing: the run
+ * starts over and is not fast, so only Enter submits it.
+ */
+export function nextSearchBurst(state: SearchBurst, now: number, gapLimit = SCAN_KEY_GAP_MS): SearchBurst {
+  const gap = state.count > 0 ? now - state.lastAt : Number.POSITIVE_INFINITY
+  if (state.count > 0 && gap > gapLimit)
+    return { count: 1, fast: false, lastAt: now }
+  const count = state.count + 1
+  return { count, fast: count >= 2, lastAt: now }
+}
+
 /**
  * A SKU the till grid does not list can still answer a scan (same rule as
  * Phuket): a variant child, or a row that is orderable / visible in POS.
@@ -124,8 +139,11 @@ export function setInputValue(el: HTMLInputElement, value: string): void {
 const SEARCH_FIELD_ID = 'search-options'
 
 /**
- * Listens in the capture phase. The search box is left alone: Enter there
- * is the normal search, which also understands a barcode.
+ * Listens in the capture phase.
+ * The search box keeps every character. A fast run submits itself once it
+ * goes quiet, so a scanner needs no Enter. A slow run waits for Enter.
+ * The quiet wait is what keeps a 6-digit prefix from being searched while
+ * the rest of the code is still arriving.
  */
 export class BarcodeWedge {
   private chars = ''
@@ -134,6 +152,8 @@ export class BarcodeWedge {
   private previous: string | null = null
   private timer = 0
   private swallowUntil = 0
+  private searchBurst: SearchBurst = { count: 0, fast: false, lastAt: 0 }
+  private searchTimer = 0
 
   constructor(private readonly onScan: (code: string) => void) { }
 
@@ -142,8 +162,10 @@ export class BarcodeWedge {
       return
 
     const target = event.target
-    if (target instanceof Element && target.closest(`#${SEARCH_FIELD_ID}`))
+    if (target instanceof Element && target.closest(`#${SEARCH_FIELD_ID}`)) {
+      this.noteSearchKey(event)
       return
+    }
 
     if (scanCommitKey(event.key)) {
       if (performance.now() < this.swallowUntil) {
@@ -214,10 +236,55 @@ export class BarcodeWedge {
 
   reset(): void {
     this.drop()
+    this.clearSearchBurst()
   }
 
   dispose(): void {
-    this.drop()
+    this.reset()
+  }
+
+  /** Fast digits in the search box. Manual typing (a slow gap) never auto-submits. */
+  private noteSearchKey(event: KeyboardEvent): void {
+    if (scanCommitKey(event.key)) {
+      if (performance.now() < this.swallowUntil) {
+        event.preventDefault()
+        event.stopPropagation()
+      }
+      this.clearSearchBurst()
+      return
+    }
+
+    if (event.key.length !== 1)
+      return
+
+    this.searchBurst = nextSearchBurst(this.searchBurst, performance.now())
+    this.armSearchSettle()
+  }
+
+  private armSearchSettle(): void {
+    window.clearTimeout(this.searchTimer)
+    const count = this.searchBurst.count
+    const fast = this.searchBurst.fast
+    this.searchTimer = window.setTimeout(() => {
+      this.searchTimer = 0
+      if (!fast || count < 6 || this.searchBurst.count !== count)
+        return
+      const el = document.getElementById(SEARCH_FIELD_ID)
+      if (!(el instanceof HTMLInputElement))
+        return
+      const code = barcodeFromSearch(el.value)
+      if (!code || code.length > count)
+        return
+      this.clearSearchBurst()
+      this.swallowUntil = performance.now() + 400
+      this.onScan(code)
+    }, SCAN_SETTLE_MS)
+  }
+
+  private clearSearchBurst(): void {
+    window.clearTimeout(this.searchTimer)
+    this.searchTimer = 0
+    this.searchBurst = { count: 0, fast: false, lastAt: 0 }
   }
 
   private drop(): void {

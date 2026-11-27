@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { PriceCondition, PriceConditionType, Product, ValueComparator } from 'ts-altea-model';
 import { DbQuery, ObjectHelper, QueryOperator, Translation } from 'ts-common';
 import { TranslationService } from 'ng-common'
@@ -11,7 +11,9 @@ import { ProductService } from 'ng-altea-common';
 })
 export class PriceConditionComponent implements OnInit {
 
-  @Input() condition: PriceCondition 
+  @Input() condition: PriceCondition
+
+  @Output() changed = new EventEmitter<PriceCondition>() 
 
   priceConditionTypes: Translation[] = []
   valueComparators: Translation[] = []
@@ -33,6 +35,10 @@ export class PriceConditionComponent implements OnInit {
     console.error(this.subscriptionUnitProducts)
 
     this.initialized = true
+  }
+
+  notifyChanged() {
+    this.changed.emit(this.condition)
   }
 
 }
