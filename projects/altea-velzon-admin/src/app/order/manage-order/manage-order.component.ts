@@ -53,15 +53,18 @@ export class ManageOrderComponent extends NgBaseComponent implements OnInit, OnD
 
   showConfirm = false
 
-  /** Zebra DS2278 (and any keyboard wedge) while Samenstellen is open. */
+  /** Zebra DS2278 (and any keyboard wedge) on this order screen. */
   private wedge: BarcodeWedge
 
   private readonly onScanKey = (event: KeyboardEvent) => {
-    if (this.mode !== PosOrderMode.compose) {
-      this.wedge.reset()
-      return
-    }
     this.wedge.handle(event)
+  }
+
+  private readonly onScanInput = (event: Event) => {
+    const target = event.target
+    if (!(target instanceof HTMLInputElement) || target.id !== 'search-options')
+      return
+    this.wedge.noteSearchValue(target.value)
   }
 
   constructor(protected route: ActivatedRoute, protected orderMgrSvc: OrderMgrUiService, protected dashboardSvc: DashboardService) {
@@ -101,10 +104,12 @@ export class ManageOrderComponent extends NgBaseComponent implements OnInit, OnD
 
   async ngOnInit() {
     document.addEventListener('keydown', this.onScanKey, true)
+    document.addEventListener('input', this.onScanInput, true)
   }
 
   override ngOnDestroy() {
     document.removeEventListener('keydown', this.onScanKey, true)
+    document.removeEventListener('input', this.onScanInput, true)
     this.wedge?.dispose()
     super.ngOnDestroy()
   }

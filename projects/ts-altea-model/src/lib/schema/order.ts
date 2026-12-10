@@ -1751,7 +1751,7 @@ export class Order extends ObjectWithIdPlus implements IAsDbObject<Order> {  //
 
   getAllResourceIds(): string[] {
 
-    let resourceIds = this.lines.flatMap(line => line.product.resources.map(pr => pr.resourceId))
+    let resourceIds = this.lines.flatMap(line => line.product?.resources?.map(pr => pr.resourceId) ?? [])
 
     resourceIds = _.uniq(resourceIds)
 

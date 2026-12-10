@@ -458,6 +458,7 @@ export class CreateAvailabilityContext {
             return
 
         let productResources = order.lines.flatMap(l => l.product.resources)
+        productResources = productResources.filter(pr => pr !== undefined && pr !== null)
         productResources = productResources.filter(pr => !pr.resource && pr.resourceId)
 
         for (let productResource of productResources) {
